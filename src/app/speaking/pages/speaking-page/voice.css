@@ -1,0 +1,12 @@
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 75, 82, .45); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(212, 75, 82, 0); }
+}
+.spinner { display:inline-block; width:30px; height:30px; border:3px solid #dbe8ec; border-top-color:#0d7774; border-radius:50%; animation:spin .75s linear infinite; }
+.spinner.small { width:13px; height:13px; border-width:2px; margin-left:6px; vertical-align:-2px; }
+.button-spinner { width:15px; height:15px; border-width:2px; border-color:#ffffff55; border-top-color:white; margin-right:7px; vertical-align:-3px; }
+.loading-card { margin-top:22px; padding:34px; display:flex; align-items:center; justify-content:center; gap:14px; }
+.mic-pulse { width:150px; height:150px; margin:auto; border-radius:50%; animation:pulse 1.25s ease-in-out infinite; }
+.mic-pulse .record { animation:pulse .9s ease-in-out infinite; }
+.timer { font-variant-numeric:tabular-nums; }

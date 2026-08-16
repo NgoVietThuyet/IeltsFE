@@ -1,0 +1,51 @@
+<header class="hero"><div><span class="eyebrow">AI-powered practice</span><h1>IELTS Speaking Mentor</h1><p>Practice naturally. Get precise feedback. Speak with confidence.</p></div><div class="band">Target<br><strong>Band 7+</strong></div></header>
+<main>
+  <section class="setup card">
+    <div><label>Speaking part</label><div class="parts">@for (part of parts; track part) { <button [class.active]="selectedPart === part" (click)="selectPart(part)">Part {{ part }}</button> }</div></div>
+    <div><label for="topic">Choose a topic @if (loadingTopics) { <span class="spinner small"></span> }</label><select id="topic" [(ngModel)]="selectedTopicId" (ngModelChange)="loadQuestions()" [disabled]="loadingTopics || !topics.length"><option value="">{{ loadingTopics ? 'Loading topics...' : 'Select a Part ' + selectedPart + ' topic...' }}</option>@for (topic of topics; track topic.id) { <option [value]="topic.id">{{ topic.name }}</option> }</select></div>
+  </section>
+
+  @if (error) { <div class="error" role="alert">{{ error }} <button (click)="error = ''">×</button></div> }
+  @if (loadingQuestions) { <section class="loading-card card"><span class="spinner"></span><strong>Loading questions...</strong></section> }
+
+  @if (state === 'selecting') { <section class="empty card"><div class="mic-icon">🎙</div><h2>Ready when you are</h2><p>Select a part and topic to begin your practice session.</p></section> }
+
+  @if (currentQuestion && state !== 'completed') {
+    <section class="practice-grid">
+      <article class="question card">
+        <div class="question-meta"><span>Part {{ selectedPart }}</span><span>Question {{ currentQuestionIndex + 1 }} of {{ questions.length }}</span></div>
+        <h2>{{ currentQuestion.text }}</h2>
+        @if (currentQuestion.bulletPoints?.length) { <div class="cue"><p>You should say:</p><ul>@for (point of currentQuestion.bulletPoints; track point) { <li>{{ point }}</li> }</ul><small>Preparation: {{ currentQuestion.preparationTime }}s · Speaking: {{ currentQuestion.answerTime }}s</small></div> }
+        <button class="listen" (click)="listen()" [disabled]="!tts.supported">🔊 Listen again</button>
+        <div class="record-zone">
+          @if (state !== 'recording') { <button class="record" (click)="startRecording()" [disabled]="state === 'evaluating' || !speechSupported">🎤 <span>Start answer</span></button> }
+          @else { <div class="mic-pulse"><button class="record recording" (click)="stopRecording()">🎤 <span>Listening...</span></button></div><strong class="timer">{{ formatTime() }}</strong> }
+          <p>@if (!speechSupported) { Voice recognition requires Chrome or Edge. } @else { Speak in English, or type/edit your transcript below. }</p>
+        </div>
+      </article>
+      <aside class="transcript card">
+        <div class="section-title"><h3>Your answer</h3><span [class.live]="state === 'recording'">{{ state === 'recording' ? 'Recording' : 'Transcript' }}</span></div>
+        <textarea [(ngModel)]="transcript" (ngModelChange)="transcriptChanged()" placeholder="Your spoken answer will appear here. You can also type an answer to test AI feedback..."></textarea>
+        <div class="word-count">{{ transcript.trim() ? transcript.trim().split(' ').length : 0 }} words</div>
+        <button class="primary" (click)="evaluate()" [disabled]="!transcript.trim() || state === 'evaluating'">@if (state === 'evaluating') { <span class="spinner button-spinner"></span> AI Mentor is reviewing... } @else { Evaluate my answer → }</button>
+      </aside>
+    </section>
+  }
+
+  @if (feedback) {
+    <section id="feedback-panel" class="feedback card">
+      <div class="feedback-head"><div><span class="eyebrow">AI Mentor feedback</span><h2>Your performance</h2></div><div class="score"><strong>{{ feedback.overallBand }}</strong><span>Estimated band</span></div></div>
+      <div class="criteria">
+        <article><b>Fluency</b><strong>{{ feedback.fluency.band ?? 'N/A' }}</strong><p>{{ feedback.fluency.feedback }}</p></article>
+        <article><b>Vocabulary</b><strong>{{ feedback.vocabulary.band ?? 'N/A' }}</strong><p>{{ feedback.vocabulary.feedback }}</p></article>
+        <article><b>Grammar</b><strong>{{ feedback.grammar.band ?? 'N/A' }}</strong><p>{{ feedback.grammar.feedback }}</p></article>
+        <article><b>Pronunciation</b><strong>{{ feedback.pronunciation.band ?? 'N/A' }}</strong><p>{{ feedback.pronunciation.feedback }}</p></article>
+      </div>
+      @if (feedback.mistakes.length) { <div class="mistakes"><h3>Corrections</h3>@for (mistake of feedback.mistakes; track mistake.original) { <div><del>{{ mistake.original }}</del><span>→</span><ins>{{ mistake.corrected }}</ins><p>{{ mistake.explanation }}</p></div> }</div> }
+      <div class="better"><h3>A stronger answer</h3><p>{{ feedback.betterAnswer }}</p><button class="listen" (click)="tts.speak(feedback.betterAnswer)">🔊 Listen</button></div>
+      <button class="primary next" (click)="nextQuestion()">{{ currentQuestionIndex + 1 === questions.length ? 'Finish session' : 'Next question →' }}</button>
+    </section>
+  }
+  @if (state === 'completed') { <section class="empty card"><div class="complete">✓</div><h2>Practice complete!</h2><p>You completed all {{ questions.length }} questions in this topic.</p><button class="primary" (click)="restart()">Choose another topic</button></section> }
+</main>
+<footer>IELTS Speaking Mentor · Practice makes progress</footer>

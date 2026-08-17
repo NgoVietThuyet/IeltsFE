@@ -7,7 +7,7 @@ import { SpeakingApiService } from '../../speaking-api.service';
 import { TextToSpeechService } from '../../text-to-speech.service';
 import { SpeechRecognitionService } from '../../speech-recognition.service';
 
-@Component({ selector: 'app-speaking-page', imports: [FormsModule], templateUrl: '../../../app.html', styleUrls: ['../../../app.css', './voice.css'] })
+@Component({ selector: 'app-speaking-page', imports: [FormsModule], templateUrl: '../../../app.html', styleUrls: ['../../../app.css', './voice.css', './scoring.css'] })
 export class SpeakingPage implements OnDestroy {
   private api = inject(SpeakingApiService); private speech = inject(SpeechRecognitionService); private cdr = inject(ChangeDetectorRef); readonly tts = inject(TextToSpeechService);
   parts = [1, 2, 3]; selectedPart = 1; topics: Topic[] = []; selectedTopicId = ''; questions: Question[] = [];

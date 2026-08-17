@@ -35,6 +35,7 @@
   @if (feedback) {
     <section id="feedback-panel" class="feedback card">
       <div class="feedback-head"><div><span class="eyebrow">AI Mentor feedback</span><h2>Your performance</h2></div><div class="score"><strong>{{ feedback.overallBand }}</strong><span>Estimated band</span></div></div>
+      @if (feedback.assessmentNote) { <p class="assessment-note">{{ feedback.assessmentNote }}</p> }
       <div class="criteria">
         <article><b>Fluency</b><strong>{{ feedback.fluency.band ?? 'N/A' }}</strong><p>{{ feedback.fluency.feedback }}</p></article>
         <article><b>Vocabulary</b><strong>{{ feedback.vocabulary.band ?? 'N/A' }}</strong><p>{{ feedback.vocabulary.feedback }}</p></article>
